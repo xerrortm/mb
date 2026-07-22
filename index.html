@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ManageBreak - Workspace Analysis</title>
+    <title>ManageBreak</title>
     
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -280,26 +280,6 @@
             } else {
                 document.documentElement.classList.remove('dark');
             }
-        }
-
-        // Firebase Setup & Functions
-        async function initAuth() {
-            if (!auth) return;
-            try {
-                if (initialAuthToken) {
-                    await signInWithCustomToken(auth, initialAuthToken);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            } catch (error) {
-                console.error("Auth error:", error);
-                showToast("Failed to connect to database.", "error");
-            }
-
-            onAuthStateChanged(auth, (user) => {
-                state.user = user;
-                if (user) setupStatsListener();
-            });
         }
 
         let unsubscribeStats = null;
@@ -984,7 +964,6 @@
 
         // Init
         window.addEventListener('DOMContentLoaded', () => {
-            initAuth();
             renderApp();
         });
 
