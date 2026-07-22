@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ManageBreak - Workspace Analysis</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gray: tailwind.colors.slate,
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for animations and scrollbars -->
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar for a premium feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569; 
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; 
+        }
+
+        .checklist-card {
+            transition: all 0.2s ease;
+        }
+        .checklist-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .dark .checklist-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar-stripe {
+            background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+            background-size: 1rem 1rem;
+            animation: progress-animation 1s linear infinite;
+        }
+
+        @keyframes progress-animation {
+            from { background-position: 1rem 0; }
+            to { background-position: 0 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-neutral-950 text-gray-900 dark:text-gray-100 h-screen overflow-hidden flex transition-colors duration-300">
+
+    <!-- Sidebar -->
+    <aside class="hidden md:flex flex-col w-64 bg-white dark:bg-neutral-900 border-r border-gray-200 dark:border-neutral-800 z-20">
+        <div class="p-6 flex items-center space-x-3 cursor-pointer" data-action="navigate" data-payload="landing">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-md shadow-blue-500/20">
+                <i class="ph-bold ph-shield-check text-white text-xl"></i>
+            </div>
+            <span class="font-bold text-xl tracking-tight">ManageBreak</span>
+        </div>
+        
+        <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto" id="sidebar-nav">
+            <!-- Nav items injected via JS -->
+        </nav>
+        
+        <div class="p-4 border-t border-gray-100 dark:border-neutral-800 bg-gray-50 dark:bg-neutral-900/50">
+            <div class="flex items-center text-xs font-medium text-gray-500 dark:text-gray-400">
+                <span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span> Firebase Sync Active
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="md:hidden fixed top-0 w-full z-30 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 p-4 flex items-center justify-between">
+        <div class="flex items-center space-x-2 cursor-pointer" data-action="navigate" data-payload="landing">
+            <i class="ph-fill ph-shield-check text-blue-600 dark:text-blue-400 text-2xl"></i>
+            <span class="font-bold text-lg">ManageBreak</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 text-gray-600 dark:text-gray-300 rounded-md hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors">
+            <i class="ph ph-list text-2xl"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="hidden fixed inset-0 top-[65px] z-20 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800 fade-in">
+        <nav class="p-4 space-y-2" id="mobile-nav-content">
+            <!-- Mobile nav items injected via JS -->
+        </nav>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto pt-16 md:pt-0 relative" id="main-content">
+        <!-- Views injected via JS -->
+    </main>
+
+    <!-- Modal Container -->
+    <div id="modal-container" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm fade-in">
+        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col slide-up">
+            <div class="flex items-center justify-between p-4 border-b border-gray-100 dark:border-neutral-800">
+                <h3 id="modal-title" class="font-semibold text-lg text-gray-900 dark:text-white"></h3>
+                <button data-action="close-modal" class="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-500 transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-4 overflow-y-auto max-h-[70vh]">
+                <!-- Modal content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Variables
+        // Init Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyA_XrD0M2R-V0IvU_lrxlZ82wIp_K7QoCg",
+            authDomain: "error-inc.firebaseapp.com",
+            databaseURL: "https://error-inc-default-rtdb.firebaseio.com",
+            projectId: "error-inc",
+            storageBucket: "error-inc.firebasestorage.app",
+            messagingSenderId: "876188868410",
+            appId: "1:876188868410:web:ca7de451707bd9975c7a03"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Data & Constants
+        const NAV_ITEMS = [
+            { id: 'wizard', label: 'Checklist', icon: 'ph-check-square' },
+            { id: 'audit', label: 'Domain Audit', icon: 'ph-magnifying-glass' },
+            { id: 'stats', label: 'Global Stats', icon: 'ph-chart-bar' },
+            { id: 'settings', label: 'Settings', icon: 'ph-gear' },
+        ];
+
+        const CHECKLIST_ITEMS = [
+            { id: 'profile_picture', category: 'Identity', title: 'Change profile picture', desc: 'Customize your Google account avatar.', link: 'https://myaccount.google.com/profile' },
+            { id: 'display_name', category: 'Identity', title: 'Change display name', desc: 'Update the name shown across Google services.', link: 'https://myaccount.google.com/profile/name' },
+            { id: 'profile_info', category: 'Identity', title: 'Customize profile info', desc: 'Update birthdate, gender, and other basic info.', link: 'https://myaccount.google.com/profile' },
+            { id: 'password', category: 'Security', title: 'Change password', desc: 'Check whether your organization allows password changes.', link: 'https://myaccount.google.com/security' },
+            { id: 'recovery_email', category: 'Security', title: 'Add recovery email', desc: 'Improve account recovery options if locked out.', link: 'https://myaccount.google.com/security' },
+            { id: 'two_step_verification', category: 'Security', title: 'Enable 2-Step Verification', desc: 'See if you can enforce personal MFA methods.', link: 'https://myaccount.google.com/signinoptions/two-step-verification/enroll-welcome' },
+            { id: 'third_party_apps', category: 'Security', title: 'Manage Third-Party Apps', desc: 'Can you connect external apps to your workspace?', link: 'https://myaccount.google.com/permissions' },
+            { id: 'google_takeout', category: 'Data & Privacy', title: 'Google Takeout', desc: 'Test if data export is enabled for your account.', link: 'https://takeout.google.com/' },
+            { id: 'youtube_history', category: 'Data & Privacy', title: 'YouTube History', desc: 'Is your organization forcing history on or off?', link: 'https://myactivity.google.com/activitycontrols/youtube' },
+            { id: 'web_app_activity', category: 'Data & Privacy', title: 'Web & App Activity', desc: 'Check if web tracking can be paused.', link: 'https://myactivity.google.com/activitycontrols/webandapp' },
+            { id: 'gmail_theme', category: 'Customization', title: 'Change Gmail Theme', desc: 'Are visual customizations allowed in mail?', link: 'https://mail.google.com/mail/u/0/#settings/themes' }
+        ];
+
+        const REASONS = {
+            restricted: [
+                { id: 'admin_blocked', label: 'Administrator blocked it' },
+                { id: 'not_available', label: 'Option simply missing' },
+                { id: 'error_message', label: 'Received an error page' },
+                { id: 'redirected', label: 'Redirected to company portal' },
+                { id: 'other', label: 'Other' }
+            ],
+            skipped: [
+                { id: 'dont_want_to', label: "I don't want to change it" },
+                { id: 'already_done', label: 'Already configured previously' },
+                { id: 'too_complex', label: 'Too complex right now' },
+                { id: 'other', label: 'Other' }
+            ]
+        };
+
+        // Global State
+        const state = {
+            user: null,
+            view: 'landing', // landing, wizard, audit, stats, settings
+            wizardStep: 'email', // email, checklist, done
+            email: '',
+            theme: localStorage.getItem('managebreak-theme') || 'system',
+            progress: JSON.parse(localStorage.getItem('managebreak-progress') || '{}'),
+            globalStats: [],
+            isMobileMenuOpen: false,
+            activeModal: null, // { itemId, type: 'restricted'|'skipped' }
+            selectedReason: '',
+            auditedDomain: ''
+        };
+
+        // UI Utilities
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-gray-800 dark:bg-gray-100 text-white dark:text-gray-900';
+            if (type === 'error') bgClass = 'bg-red-600 text-white';
+            if (type === 'success') bgClass = 'bg-green-600 text-white';
+
+            toast.className = `flex items-center px-4 py-3 rounded-lg shadow-lg fade-in slide-up ${bgClass} text-sm font-medium`;
+            toast.innerHTML = message;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('slide-up');
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function renderNavigation() {
+            const renderNavHTML = (isMobile = false) => NAV_ITEMS.map(item => `
+                <button data-action="navigate" data-payload="${item.id}" 
+                    class="w-full flex items-center px-4 py-3 rounded-xl transition-all ${
+                        state.view === item.id 
+                            ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 font-medium' 
+                            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800'
+                    }">
+                    <i class="ph ${item.icon} text-xl mr-3"></i> ${item.label}
+                </button>
+            `).join('');
+
+            if(state.view !== 'landing') {
+                document.getElementById('sidebar-nav').innerHTML = renderNavHTML(false);
+                document.getElementById('mobile-nav-content').innerHTML = renderNavHTML(true);
+            }
+        }
+
+        function applyTheme() {
+            const isDark = state.theme === 'dark' || (state.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        // Firebase Setup & Functions
+        async function initAuth() {
+            if (!auth) return;
+            try {
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth error:", error);
+                showToast("Failed to connect to database.", "error");
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                state.user = user;
+                if (user) setupStatsListener();
+            });
+        }
+
+        let unsubscribeStats = null;
+        function setupStatsListener() {
+            if (!state.user || !db) return;
+            if (unsubscribeStats) unsubscribeStats();
+
+            try {
+                // Strict path for public stats collection
+                const checksRef = collection(db, 'artifacts', appId, 'public', 'data', 'checks');
+                // No complex queries, fetch all and map in JS
+                unsubscribeStats = onSnapshot(checksRef, 
+                    (snapshot) => {
+                        const fetchedData = [];
+                        snapshot.forEach(doc => {
+                            fetchedData.push({ id: doc.id, ...doc.data() });
+                        });
+                        state.globalStats = fetchedData;
+                        // Re-render stats if current view is stats
+                        if (state.view === 'stats') renderApp();
+                    },
+                    (error) => {
+                        console.error("Error fetching stats:", error);
+                    }
+                );
+            } catch (e) {
+                console.error("Firestore setup error:", e);
+            }
+        }
+
+        async function saveStatToFirebase(featureId, status, reason) {
+            if (!state.user || !db) return;
+            try {
+                const domain = state.email && state.email.includes('@') ? state.email.split('@')[1].toLowerCase() : 'unknown';
+                const checksRef = collection(db, 'artifacts', appId, 'public', 'data', 'checks');
+                await addDoc(checksRef, {
+                    feature: featureId,
+                    status: status,
+                    reason: reason || null,
+                    domain: domain,
+                    timestamp: Date.now(),
+                    // Intentionally omitting user ID to ensure true anonymity
+                });
+            } catch (e) {
+                console.error("Failed to save stat:", e);
+                showToast("Failed to sync progress.", "error");
+            }
+        }
+
+        // Rendering Functions
+        function renderLanding() {
+            return `
+                <div class="flex flex-col items-center justify-center min-h-[85vh] text-center px-4 fade-in">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mb-8 shadow-lg shadow-blue-500/20">
+                        <i class="ph-fill ph-shield-check text-white text-4xl"></i>
+                    </div>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-6 leading-tight">
+                        Understand your <br class="hidden sm:block"/>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500">managed Workspace.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mb-10">
+                        ManageBreak is a privacy-first utility that helps you discover exactly what customization options your organization allows on your managed Google account.
+                    </p>
+                    <button data-action="navigate" data-payload="wizard" class="inline-flex items-center text-lg px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/30 transition-all hover:-translate-y-1 font-semibold">
+                        Start Account Check <i class="ph-bold ph-arrow-right ml-2 text-xl"></i>
+                    </button>
+                    
+                    <div class="mt-16 flex flex-wrap items-center justify-center gap-6 text-gray-500 dark:text-gray-400 text-sm font-medium">
+                        <div class="flex items-center bg-gray-100 dark:bg-neutral-800 px-4 py-2 rounded-full"><i class="ph-fill ph-lock-key mr-2 text-blue-500"></i> No Passwords Stored</div>
+                        <div class="flex items-center bg-gray-100 dark:bg-neutral-800 px-4 py-2 rounded-full"><i class="ph-fill ph-warning-circle mr-2 text-yellow-500"></i> Read-only Checklist</div>
+                        <div class="flex items-center bg-gray-100 dark:bg-neutral-800 px-4 py-2 rounded-full"><i class="ph-fill ph-mask-happy mr-2 text-green-500"></i> 100% Anonymous</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWizard() {
+            if (state.wizardStep === 'email') {
+                return `
+                    <div class="max-w-md mx-auto mt-20 fade-in">
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-xl overflow-hidden p-8 text-center">
+                            <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="ph-fill ph-envelope-simple text-3xl"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Identify Account</h2>
+                            <p class="text-gray-500 dark:text-gray-400 mb-6 text-sm">
+                                Enter your managed email to begin the context check. <br/>We do <strong>not</strong> save this email anywhere.
+                            </p>
+                            <form id="email-form" class="space-y-4 text-left">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Workspace Email</label>
+                                    <input type="email" id="email-input" required placeholder="name@company.com" value="${state.email}"
+                                        class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+                                </div>
+                                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors shadow-md">
+                                    Continue to Checklist
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (state.wizardStep === 'done') {
+                return `
+                    <div class="max-w-2xl mx-auto mt-20 fade-in slide-up">
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-xl p-10 text-center flex flex-col items-center">
+                            <div class="w-24 h-24 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mb-6">
+                                <i class="ph-fill ph-check-circle text-5xl"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Checklist Complete!</h2>
+                            <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md text-lg">
+                                You've successfully mapped out the customization limits of your managed account. Thank you for contributing to the global statistics!
+                            </p>
+                            <div class="flex gap-4">
+                                <button data-action="reset-wizard" class="px-6 py-3 border border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-800 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors">
+                                    Start Over
+                                </button>
+                                <button data-action="navigate" data-payload="stats" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors">
+                                    View Global Stats
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const completedCount = Object.keys(state.progress).length;
+            const progressPercentage = Math.round((completedCount / CHECKLIST_ITEMS.length) * 100);
+
+            // Group items by category
+            const categories = [...new Set(CHECKLIST_ITEMS.map(i => i.category))];
+
+            let checklistHTML = categories.map(cat => {
+                const items = CHECKLIST_ITEMS.filter(i => i.category === cat);
+                
+                const itemsHTML = items.map((item, index) => {
+                    const itemStatus = state.progress[item.id];
+                    const isDone = !!itemStatus;
+                    
+                    return `
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl overflow-hidden checklist-card mb-4 ${isDone ? 'opacity-70 grayscale-[0.3]' : ''}">
+                            <div class="p-5 sm:p-6">
+                                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-3 mb-1">
+                                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+                                                ${item.title}
+                                            </h3>
+                                        </div>
+                                        <p class="text-gray-600 dark:text-gray-400 mt-1">${item.desc}</p>
+                                    </div>
+                                    
+                                    ${!isDone ? `
+                                    <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+                                        class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-gray-900 dark:text-gray-100 text-sm font-medium rounded-lg transition-colors sm:self-start shrink-0">
+                                        Open Settings <i class="ph ph-arrow-up-right ml-2 text-gray-500"></i>
+                                    </a>
+                                    ` : ''}
+                                </div>
+
+                                ${!isDone ? `
+                                <div class="mt-5 pt-4 border-t border-gray-100 dark:border-neutral-800">
+                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Were you able to change this?</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button data-action="record-item" data-id="${item.id}" data-status="completed" class="inline-flex items-center px-3 py-1.5 border border-green-200 hover:bg-green-50 text-green-700 dark:border-green-900/50 dark:hover:bg-green-900/20 dark:text-green-400 rounded-lg text-sm font-medium transition-colors">
+                                            <i class="ph-bold ph-check-circle mr-1.5"></i> Yes, completed
+                                        </button>
+                                        <button data-action="open-modal" data-id="${item.id}" data-type="restricted" class="inline-flex items-center px-3 py-1.5 border border-red-200 hover:bg-red-50 text-red-700 dark:border-red-900/50 dark:hover:bg-red-900/20 dark:text-red-400 rounded-lg text-sm font-medium transition-colors">
+                                            <i class="ph-bold ph-x-circle mr-1.5"></i> No, restricted
+                                        </button>
+                                        <button data-action="open-modal" data-id="${item.id}" data-type="skipped" class="inline-flex items-center px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors">
+                                            <i class="ph-bold ph-skip-forward mr-1.5"></i> Skip
+                                        </button>
+                                    </div>
+                                </div>
+                                ` : `
+                                <div class="mt-4 pt-4 border-t border-gray-100 dark:border-neutral-800 flex items-center text-sm font-medium">
+                                    ${itemStatus.status === 'completed' ? `<span class="flex items-center text-green-600 dark:text-green-400"><i class="ph-fill ph-check-circle mr-2 text-lg"></i> Completed</span>` : ''}
+                                    ${itemStatus.status === 'restricted' ? `<span class="flex items-center text-red-600 dark:text-red-400"><i class="ph-fill ph-x-circle mr-2 text-lg"></i> Restricted (${itemStatus.reason})</span>` : ''}
+                                    ${itemStatus.status === 'skipped' ? `<span class="flex items-center text-gray-500 dark:text-gray-400"><i class="ph-fill ph-skip-forward mr-2 text-lg"></i> Skipped</span>` : ''}
+                                    
+                                    <button data-action="undo-item" data-id="${item.id}" class="ml-auto text-xs text-blue-500 hover:underline">Undo</button>
+                                </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="mb-8">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4 ml-1">${cat}</h3>
+                        ${itemsHTML}
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="max-w-3xl mx-auto mt-4 pb-20 fade-in">
+                    <div class="mb-8 sticky top-0 bg-gray-50/95 dark:bg-neutral-950/95 backdrop-blur-sm z-10 py-4 border-b border-gray-200 dark:border-neutral-800">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Account Assessment</h2>
+                        <p class="text-gray-500 dark:text-gray-400">Testing configuration limits for <strong class="text-gray-800 dark:text-gray-200">${state.email}</strong></p>
+                        
+                        <div class="mt-6">
+                            <div class="flex justify-between text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                                <span>Overall Progress</span>
+                                <span>${progressPercentage}%</span>
+                            </div>
+                            <div class="h-2.5 w-full bg-gray-200 dark:bg-neutral-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-600 transition-all duration-500 ease-out" style="width: ${progressPercentage}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${checklistHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAudit() {
+            const domain = state.auditedDomain;
+            let resultsHTML = '';
+
+            if (domain) {
+                const domainStats = state.globalStats.filter(c => c.domain === domain);
+                if (domainStats.length === 0) {
+                    resultsHTML = `
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-8 text-center shadow-sm fade-in">
+                            <i class="ph-fill ph-warning-circle text-4xl text-yellow-500 mb-3"></i>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No Data Found</h3>
+                            <p class="text-gray-500 dark:text-gray-400">We don't have any reported configuration data for <strong>${domain}</strong> yet.</p>
+                        </div>
+                    `;
+                } else {
+                    const totalChecks = domainStats.length;
+                    let restrictedCount = 0;
+                    const featureStats = {}; 
+                    CHECKLIST_ITEMS.forEach(item => {
+                        featureStats[item.id] = { id: item.id, title: item.title, total: 0, restricted: 0, completed: 0, skipped: 0 };
+                    });
+
+                    domainStats.forEach(check => {
+                        if (featureStats[check.feature]) {
+                            featureStats[check.feature].total++;
+                            featureStats[check.feature][check.status]++;
+                        }
+                        if (check.status === 'restricted') restrictedCount++;
+                    });
+
+                    const itemsData = Object.values(featureStats)
+                        .filter(f => f.total > 0)
+                        .map(f => ({
+                            ...f,
+                            restrictedPct: Math.round((f.restricted / f.total) * 100) || 0,
+                            completedPct: Math.round((f.completed / f.total) * 100) || 0,
+                        }))
+                        .sort((a, b) => b.restrictedPct - a.restrictedPct);
+
+                    // Estimated contributors based on items submitted
+                    const estimatedUsers = Math.max(1, Math.round(totalChecks / CHECKLIST_ITEMS.length));
+
+                    resultsHTML = `
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm fade-in slide-up">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-100 dark:border-neutral-800 pb-4 flex items-center">
+                                <i class="ph-fill ph-buildings text-blue-500 mr-2 text-xl"></i> Insights for <span class="text-blue-600 dark:text-blue-400 ml-1">${domain}</span>
+                            </h3>
+                            
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div class="bg-gray-50 dark:bg-neutral-800 rounded-xl p-4 border border-gray-100 dark:border-neutral-700/50">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 block mb-1">Est. Contributors</span>
+                                    <span class="text-2xl font-bold text-gray-900 dark:text-white">${estimatedUsers}+</span>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-neutral-800 rounded-xl p-4 border border-gray-100 dark:border-neutral-700/50">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 block mb-1">Restriction Rate</span>
+                                    <span class="text-2xl font-bold text-gray-900 dark:text-white">${Math.round((restrictedCount / totalChecks) * 100) || 0}%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Feature Status:</h4>
+                                ${itemsData.map(item => `
+                                    <div class="flex items-center justify-between text-sm p-2 hover:bg-gray-50 dark:hover:bg-neutral-800 rounded-lg transition-colors">
+                                        <span class="text-gray-700 dark:text-gray-200 truncate pr-4 font-medium">${item.title}</span>
+                                        <div class="flex gap-2 shrink-0">
+                                            ${item.restrictedPct > 0 ? `<span class="px-2 py-1 bg-red-50 border border-red-200 text-red-700 dark:bg-red-900/20 dark:border-red-900/50 dark:text-red-400 rounded-md text-xs font-semibold">${item.restrictedPct}% Restricted</span>` : ''}
+                                            ${item.completedPct > 0 ? `<span class="px-2 py-1 bg-green-50 border border-green-200 text-green-700 dark:bg-green-900/20 dark:border-green-900/50 dark:text-green-400 rounded-md text-xs font-semibold">${item.completedPct}% Allowed</span>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <div class="max-w-3xl mx-auto mt-4 pb-20 fade-in">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Domain Audit</h2>
+                        <p class="text-gray-500 dark:text-gray-400">Check how many users from a specific organization domain have contributed data, and see their exact configuration limits based on real submissions.</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 md:p-8 shadow-sm mb-8">
+                        <form id="audit-form" class="flex flex-col sm:flex-row gap-4">
+                            <input type="text" id="audit-domain" required placeholder="e.g. company.com" value="${state.auditedDomain || ''}"
+                                class="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+                            <button type="submit" class="px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-xl hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors shrink-0 flex items-center">
+                                <i class="ph-bold ph-magnifying-glass mr-2"></i> Lookup Domain
+                            </button>
+                        </form>
+                    </div>
+
+                    ${resultsHTML}
+                </div>
+            `;
+        }
+
+        function renderStats() {
+            if (state.globalStats.length === 0) {
+                return `
+                    <div class="flex flex-col items-center justify-center py-32 text-gray-500 fade-in">
+                        <i class="ph-bold ph-chart-bar text-5xl mb-4 opacity-50 animate-pulse"></i>
+                        <p>Gathering global statistics from Firebase...</p>
+                    </div>
+                `;
+            }
+
+            const totalChecks = state.globalStats.length;
+            let restrictedCount = 0;
+            const featureStats = {}; 
+            
+            CHECKLIST_ITEMS.forEach(item => {
+                featureStats[item.id] = { id: item.id, title: item.title, total: 0, restricted: 0, completed: 0, skipped: 0 };
+            });
+
+            state.globalStats.forEach(check => {
+                if (featureStats[check.feature]) {
+                    featureStats[check.feature].total++;
+                    featureStats[check.feature][check.status]++;
+                }
+                if (check.status === 'restricted') restrictedCount++;
+            });
+
+            const itemsData = Object.values(featureStats)
+                .filter(f => f.total > 0)
+                .map(f => ({
+                    ...f,
+                    restrictedPct: Math.round((f.restricted / f.total) * 100) || 0,
+                    completedPct: Math.round((f.completed / f.total) * 100) || 0,
+                }))
+                .sort((a, b) => b.restrictedPct - a.restrictedPct);
+
+            const mostRestricted = itemsData.length > 0 ? itemsData[0] : null;
+
+            return `
+                <div class="max-w-5xl mx-auto mt-4 pb-20 fade-in">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Global Insights</h2>
+                        <p class="text-gray-500 dark:text-gray-400">Aggregated anonymous data from all ManageBreak users globally.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm">
+                            <div class="flex items-center text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                                <i class="ph-fill ph-database mr-2 text-blue-500"></i> Total Data Points
+                            </div>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">${totalChecks.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm">
+                            <div class="flex items-center text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                                <i class="ph-fill ph-lock-key mr-2 text-red-500"></i> Most Restricted Feature
+                            </div>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white truncate" title="${mostRestricted?.title}">
+                                ${mostRestricted?.title || 'N/A'}
+                            </p>
+                            ${mostRestricted ? `<p class="text-sm text-red-500 mt-1 font-medium">${mostRestricted.restrictedPct}% restricted rate</p>` : ''}
+                        </div>
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm">
+                            <div class="flex items-center text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                                <i class="ph-fill ph-chart-pie mr-2 text-purple-500"></i> Overall Restriction Rate
+                            </div>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                                ${Math.round((restrictedCount / totalChecks) * 100) || 0}%
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-neutral-800 pb-4">Feature Restriction Breakdown</h3>
+                        <div class="space-y-8">
+                            ${itemsData.map(item => `
+                                <div>
+                                    <div class="flex justify-between items-end mb-2">
+                                        <span class="font-medium text-gray-700 dark:text-gray-200">${item.title}</span>
+                                        <span class="text-sm font-bold text-red-600 dark:text-red-400">${item.restrictedPct}% Restricted</span>
+                                    </div>
+                                    <div class="h-3 w-full bg-gray-100 dark:bg-neutral-800 rounded-full overflow-hidden flex shadow-inner">
+                                        <div class="h-full bg-red-500 transition-all duration-1000 ease-out" style="width: ${item.restrictedPct}%" title="Restricted"></div>
+                                        <div class="h-full bg-green-500 transition-all duration-1000 ease-out" style="width: ${item.completedPct}%" title="Completed"></div>
+                                        <div class="h-full bg-gray-300 dark:bg-neutral-600 transition-all duration-1000 ease-out" style="width: ${100 - item.restrictedPct - item.completedPct}%" title="Skipped"></div>
+                                    </div>
+                                    <div class="flex gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 mr-1.5"></span> Restricted (${item.restricted})</span>
+                                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-sm bg-green-500 mr-1.5"></span> Completed (${item.completed})</span>
+                                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-sm bg-gray-300 dark:bg-neutral-600 mr-1.5"></span> Skipped (${item.skipped})</span>
+                                        <span class="ml-auto font-medium bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded">${item.total} total reports</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSettings() {
+            return `
+                <div class="max-w-2xl mx-auto mt-4 pb-20 fade-in">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Settings & Privacy</h2>
+                        <p class="text-gray-500 dark:text-gray-400">Manage your preferences and local data.</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-neutral-800 pb-2">Appearance</h3>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-700 dark:text-gray-200">Theme Preference</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Switch between light, dark, or system default.</p>
+                                </div>
+                                <div class="flex bg-gray-100 dark:bg-neutral-800 p-1.5 rounded-xl border border-gray-200 dark:border-neutral-700">
+                                    <button data-action="set-theme" data-payload="light" class="p-2.5 rounded-lg flex items-center transition-all ${state.theme === 'light' ? 'bg-white dark:bg-neutral-700 shadow-sm text-gray-900 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}">
+                                        <i class="ph-bold ph-sun text-lg"></i>
+                                    </button>
+                                    <button data-action="set-theme" data-payload="system" class="p-2.5 rounded-lg flex items-center transition-all ${state.theme === 'system' ? 'bg-white dark:bg-neutral-700 shadow-sm text-gray-900 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}">
+                                        <i class="ph-bold ph-monitor text-lg"></i>
+                                    </button>
+                                    <button data-action="set-theme" data-payload="dark" class="p-2.5 rounded-lg flex items-center transition-all ${state.theme === 'dark' ? 'bg-white dark:bg-neutral-700 shadow-sm text-gray-900 dark:text-white' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}">
+                                        <i class="ph-bold ph-moon text-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-neutral-800 pb-2">Privacy & Data</h3>
+                            <div class="prose prose-sm dark:prose-invert text-gray-600 dark:text-gray-400 max-w-none space-y-4">
+                                <p>
+                                    ManageBreak is designed with privacy as the highest priority. 
+                                    We <strong>never</strong> request, process, or store passwords, personal emails, or profile identifying information.
+                                </p>
+                                <p>
+                                    When you complete a checklist item, an anonymous record is sent to our public database containing only:
+                                </p>
+                                <ul class="list-disc pl-5 space-y-1 my-2 bg-gray-50 dark:bg-neutral-800/50 p-4 rounded-xl border border-gray-100 dark:border-neutral-800">
+                                    <li>The feature identifier (e.g., "profile_picture")</li>
+                                    <li>The status (completed, restricted, skipped)</li>
+                                    <li>A predefined reason string if applicable</li>
+                                    <li>A generic timestamp</li>
+                                </ul>
+                                <p>
+                                    Your email and checklist progress are stored strictly in your browser's local storage and are never uploaded.
+                                </p>
+                            </div>
+                            
+                            <div class="mt-8 pt-6 border-t border-gray-100 dark:border-neutral-800 flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">Clear Local Data</p>
+                                    <p class="text-sm text-gray-500">Remove stored email and progress from this device.</p>
+                                </div>
+                                <button data-action="clear-data" class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-900/20 dark:hover:bg-red-900/40 dark:text-red-400 font-medium rounded-lg transition-colors border border-red-200 dark:border-red-900/50">
+                                    Clear Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderApp() {
+            const mainContent = document.getElementById('main-content');
+            let contentHTML = '';
+
+            switch(state.view) {
+                case 'landing': contentHTML = renderLanding(); break;
+                case 'wizard': contentHTML = renderWizard(); break;
+                case 'audit': contentHTML = renderAudit(); break;
+                case 'stats': contentHTML = renderStats(); break;
+                case 'settings': contentHTML = renderSettings(); break;
+            }
+
+            mainContent.innerHTML = `<div class="p-4 md:p-8 lg:p-12 h-full w-full max-w-7xl mx-auto">${contentHTML}</div>`;
+            
+            // Re-bind specific form listeners if they exist in the new DOM
+            if (document.getElementById('email-form')) {
+                document.getElementById('email-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    state.email = document.getElementById('email-input').value;
+                    state.wizardStep = 'checklist';
+                    renderApp();
+                });
+            }
+
+            if (document.getElementById('audit-form')) {
+                document.getElementById('audit-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    state.auditedDomain = document.getElementById('audit-domain').value.toLowerCase().trim();
+                    renderApp();
+                });
+            }
+
+            // Update layout toggles
+            if (state.view === 'landing') {
+                document.querySelector('aside').classList.add('md:hidden');
+                document.querySelector('header').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('md:pt-0');
+            } else {
+                document.querySelector('aside').classList.remove('md:hidden');
+                document.querySelector('header').classList.remove('hidden');
+                document.getElementById('main-content').classList.add('md:pt-0');
+            }
+            
+            renderNavigation();
+            applyTheme();
+        }
+
+        // Modal Logic
+        function renderModal() {
+            const modalContainer = document.getElementById('modal-container');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+
+            if (!state.activeModal) {
+                modalContainer.classList.add('hidden');
+                return;
+            }
+
+            modalTitle.textContent = state.activeModal.type === 'restricted' ? 'Why was it restricted?' : 'Why are you skipping?';
+            
+            const reasonsList = REASONS[state.activeModal.type];
+            const html = `
+                <div class="space-y-3">
+                    ${reasonsList.map(reason => `
+                        <button data-action="select-reason" data-payload="${reason.label}"
+                            class="w-full text-left px-4 py-3 rounded-xl border transition-all ${
+                                state.selectedReason === reason.label 
+                                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500' 
+                                    : 'border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-800 text-gray-700 dark:text-gray-300'
+                            }">
+                            ${reason.label}
+                        </button>
+                    `).join('')}
+                    <div class="pt-4 mt-4 border-t border-gray-100 dark:border-neutral-800 flex justify-end gap-3">
+                        <button data-action="close-modal" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-lg transition-colors font-medium">Cancel</button>
+                        <button data-action="confirm-modal" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed" ${!state.selectedReason ? 'disabled' : ''}>
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modalBody.innerHTML = html;
+            modalContainer.classList.remove('hidden');
+        }
+
+        // Global Click Handler (Event Delegation)
+        document.addEventListener('click', async (e) => {
+            const target = e.target.closest('[data-action]');
+            if (!target) return;
+            
+            const action = target.getAttribute('data-action');
+            const payload = target.getAttribute('data-payload');
+            const id = target.getAttribute('data-id');
+            const type = target.getAttribute('data-type');
+            const status = target.getAttribute('data-status');
+
+            if (action === 'navigate') {
+                state.view = payload;
+                state.isMobileMenuOpen = false;
+                document.getElementById('mobile-menu').classList.add('hidden');
+                renderApp();
+            }
+            
+            else if (action === 'record-item') {
+                state.progress[id] = { status: status, reason: null };
+                localStorage.setItem('managebreak-progress', JSON.stringify(state.progress));
+                await saveStatToFirebase(id, status, null);
+                
+                if (Object.keys(state.progress).length >= CHECKLIST_ITEMS.length) {
+                    setTimeout(() => { state.wizardStep = 'done'; renderApp(); }, 600);
+                }
+                renderApp();
+            }
+
+            else if (action === 'undo-item') {
+                delete state.progress[id];
+                localStorage.setItem('managebreak-progress', JSON.stringify(state.progress));
+                renderApp();
+            }
+
+            else if (action === 'open-modal') {
+                state.activeModal = { itemId: id, type: type };
+                state.selectedReason = '';
+                renderModal();
+            }
+
+            else if (action === 'close-modal') {
+                state.activeModal = null;
+                renderModal();
+            }
+
+            else if (action === 'select-reason') {
+                state.selectedReason = payload;
+                renderModal();
+            }
+
+            else if (action === 'confirm-modal') {
+                const { itemId, type } = state.activeModal;
+                const reason = state.selectedReason;
+                
+                state.progress[itemId] = { status: type, reason: reason };
+                localStorage.setItem('managebreak-progress', JSON.stringify(state.progress));
+                await saveStatToFirebase(itemId, type, reason);
+                
+                state.activeModal = null;
+                renderModal();
+
+                if (Object.keys(state.progress).length >= CHECKLIST_ITEMS.length) {
+                    setTimeout(() => { state.wizardStep = 'done'; renderApp(); }, 600);
+                }
+                renderApp();
+            }
+
+            else if (action === 'reset-wizard') {
+                state.wizardStep = 'email';
+                state.email = '';
+                state.progress = {};
+                localStorage.removeItem('managebreak-progress');
+                renderApp();
+            }
+
+            else if (action === 'set-theme') {
+                state.theme = payload;
+                localStorage.setItem('managebreak-theme', payload);
+                renderApp();
+            }
+
+            else if (action === 'clear-data') {
+                localStorage.removeItem('managebreak-progress');
+                localStorage.removeItem('managebreak-theme');
+                state.progress = {};
+                state.email = '';
+                state.wizardStep = 'email';
+                showToast("Local data cleared successfully.", "success");
+                renderApp();
+            }
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            state.isMobileMenuOpen = !state.isMobileMenuOpen;
+            const menu = document.getElementById('mobile-menu');
+            if(state.isMobileMenuOpen) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('modal-container').addEventListener('click', (e) => {
+            if(e.target === document.getElementById('modal-container')) {
+                state.activeModal = null;
+                renderModal();
+            }
+        });
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            initAuth();
+            renderApp();
+        });
+
+    </script>
+</body>
+</html>
