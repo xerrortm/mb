@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ManageBreak</title>
+    <title>ManageBreak Workspace</title>
     
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -284,12 +284,12 @@
 
         let unsubscribeStats = null;
         function setupStatsListener() {
-            if (!state.user || !db) return;
+            if (!db) return;
             if (unsubscribeStats) unsubscribeStats();
 
             try {
                 // Strict path for public stats collection
-                const checksRef = collection(db, 'artifacts', appId, 'public', 'data', 'checks');
+                const checksRef = collection(db, "checks");
                 // No complex queries, fetch all and map in JS
                 unsubscribeStats = onSnapshot(checksRef, 
                     (snapshot) => {
@@ -311,17 +311,14 @@
         }
 
         async function saveStatToFirebase(featureId, status, reason) {
-            if (!state.user || !db) return;
+            if (!db) return;
             try {
-                const domain = state.email && state.email.includes('@') ? state.email.split('@')[1].toLowerCase() : 'unknown';
-                const checksRef = collection(db, 'artifacts', appId, 'public', 'data', 'checks');
+                const checksRef = collection(db, "checks");
                 await addDoc(checksRef, {
                     feature: featureId,
                     status: status,
                     reason: reason || null,
-                    domain: domain,
-                    timestamp: Date.now(),
-                    // Intentionally omitting user ID to ensure true anonymity
+                    timestamp: Date.now()
                 });
             } catch (e) {
                 console.error("Failed to save stat:", e);
@@ -964,9 +961,9 @@
 
         // Init
         window.addEventListener('DOMContentLoaded', () => {
+            setupStatsListener();
             renderApp();
         });
-
     </script>
 </body>
 </html>
